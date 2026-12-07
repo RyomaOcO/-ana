@@ -11,7 +11,7 @@ pres.title = '日立 衣類乾燥機 DE-N60HV 販促企画書';
 
 // 色：茶色の濃淡＋ミント
 const NAVY = '6B4E33', BLUE = '8A5A2B', LBLUE = 'C2EDDB', MINT = 'C2EDDB', PALE = 'F7F2EA', GBG = 'E8DFD2';
-const TXT = '3E3328', SUB = '5A4A3A', MUT = '6E5E50', BOR = 'CDBEAA', MID = 'D6CABB', INK = '4A2E14', CARD = '745F4A';
+const TXT = '3E3328', SUB = TXT, MUT = '6E5E50', BOR = 'CDBEAA', MID = 'D6CABB', INK = '4A2E14', CARD = '745F4A';
 const IMG = n => path.join(__dirname, n);
 
 pres.defineSlideMaster({ title: 'BASE', background: { path: IMG('img_paper.jpg') } });
@@ -41,7 +41,7 @@ function foot(s, note, source) {
   T(s, runs, { x: X, y: 6.9, w: 9.5, h: 0.85, fontSize: 9, color: MUT, lineSpacingMultiple: 1.35, valign: 'bottom' });
 }
 const P = (s, text, y, h, o) => T(s, text, Object.assign({ x: X, y, w: W, h, color: SUB }, o || {}));
-const B = (t, c) => ({ text: t, options: { bold: true, fontFace: FB, color: c || BLUE } });
+const B = (t, c) => ({ text: t, options: { bold: true, fontFace: FB, color: c || INK } });
 
 const NB = { type: 'none' }, BB = { type: 'solid', pt: 0.75, color: BOR }, LB = { type: 'solid', pt: 1, color: CARD };
 function table(s, rows, o) {
@@ -124,8 +124,8 @@ foot(s, '洗濯機の上に置くには別売りのスタンドを使う。価�
 s = slide('② 商品');
 head(s, '良さは「場所をとらない」と「干さずに乾く」');
 table(s, [['商品の特長', '使う人にとっての良さ'],
-  ['洗濯機の背面に取り付ける専用スタンドで、上に置ける', { text: '床を使わずに置け、今の洗濯機を買い替えなくてよい', options: { bold: true, color: NAVY } }],
-  ['洗濯機で脱水した6kgの衣類を乾かす', { text: '干す・取り込む手間がなくなり、天気も気にしなくてよい', options: { bold: true, color: NAVY } }],
+  ['洗濯機の背面に取り付ける専用スタンドで、上に置ける', { text: '床を使わずに置け、今の洗濯機を買い替えなくてよい', options: { bold: true, color: INK } }],
+  ['洗濯機で脱水した6kgの衣類を乾かす', { text: '干す・取り込む手間がなくなり、天気も気にしなくてよい', options: { bold: true, color: INK } }],
   ['ヒーターを使わない「風乾燥」と「低温乾燥」のコース', '縮みやすい靴下や、熱に弱いキャミソールも乾かせる'],
   ['取り出すまで約5分ごとに送風する「ふんわりガード」', '朝まで取り出せなくても、シワを防いでふんわり保つ（2時間）'],
   ['「除菌（75℃）」コース', '衣類を約75℃に保ち、付いた菌を99%減らす'],
@@ -160,7 +160,7 @@ s.addChart(pres.charts.BAR, [{ name: '割合', labels: ['干す・取り込む�
 T(s, [B('ドラム式を買わない理由'), { text: '同じ調査では、価格が理由に挙がっている。ドラム式洗濯乾燥機は20万円近くするが、DE-N60HVは約6万円で、今の洗濯機に乾燥を足せる。' }],
   { x: 6.6, y: 1.95, w: 4.34, h: 2.6, color: TXT, lineSpacingMultiple: 1.5 });
 RR(s, X, 5.0, W, 1.6, PALE, 0.08);
-T(s, [B('認知度について', NAVY), { text: '「洗濯機の上に乾燥機を置ける」ことがどれくらい知られているかを測った公開の調査は、見つからなかった。そこでこの企画では、動画の視聴後アンケートで「洗濯機の上に置ける乾燥機があると知っていたか」を聞き、認知度を測る。' }],
+T(s, [B('認知度について'), { text: '「洗濯機の上に乾燥機を置ける」ことがどれくらい知られているかを測った公開の調査は、見つからなかった。そこでこの企画では、動画の視聴後アンケートで「洗濯機の上に置ける乾燥機があると知っていたか」を聞き、認知度を測る。' }],
   { x: X + 0.25, y: 5.13, w: W - 0.5, h: 1.4, lineSpacingMultiple: 1.5 });
 foot(s, '割合はパナソニックの調査（2025年2月、640人）。電波新聞の記事から引用し、元の資料は見つからなかった。価格は2026年12月7日の価格.com。',
   '電波新聞デジタル（2025年7月8日）／価格.com');
@@ -172,13 +172,13 @@ table(s, [['項目', '日立 DE-N60HV', 'パナソニック NH-D603', 'リンナ
   ['方式', '電気（ヒーター＋風）', '電気（ヒーター）', 'ガス'],
   ['幅×奥行×高さ', '630×516×670mm', '634×499×680mm', '653×594×671mm'],
   ['6kgの乾燥時間', '約200分', '公式ページで確認できず', '約1時間'],
-  ['熱を使わない乾燥', { text: '風乾燥コースあり', options: { bold: true, color: NAVY } }, '仕様のコースになし', '公式ページで確認できず'],
-  ['価格', { text: '59,800円', options: { bold: true, color: NAVY } }, '51,700円', '211,200円（希望小売）']],
+  ['熱を使わない乾燥', { text: '風乾燥コースあり', options: { bold: true, color: INK } }, '仕様のコースになし', '公式ページで確認できず'],
+  ['価格', { text: '59,800円', options: { bold: true, color: INK } }, '51,700円', '211,200円（希望小売）']],
   { boldFirstCol: true, highlightCol: 1, table: { y: 1.95, colW: [2.0, 2.75, 2.65, 2.79], rowH: 0.52 } });
 RR(s, X, 5.35, 4.97, 1.4, PALE, 0.08);
-T(s, [B('強いところ', NAVY), { text: 'ヒーターと風を選べるので、熱に弱い服も乾かせる。ガス式の約3分の1以下の価格で、工事なしで置ける。' }], { x: X + 0.2, y: 5.45, w: 4.57, h: 1.25, lineSpacingMultiple: 1.45 });
+T(s, [B('強いところ'), { text: 'ヒーターと風を選べるので、熱に弱い服も乾かせる。ガス式の約3分の1以下の価格で、工事なしで置ける。' }], { x: X + 0.2, y: 5.45, w: 4.57, h: 1.25, lineSpacingMultiple: 1.45 });
 RR(s, X + 5.22, 5.35, 4.97, 1.4, GBG, 0.08);
-T(s, [B('弱いところ', SUB), { text: 'ガス式より乾燥に時間がかかる。価格はパナソニックより8,100円高い。夜に回して朝に取り出す使い方で、時間の差を目立たなくする。' }], { x: X + 5.42, y: 5.45, w: 4.57, h: 1.25, lineSpacingMultiple: 1.45 });
+T(s, [B('弱いところ'), { text: 'ガス式より乾燥に時間がかかる。価格はパナソニックより8,100円高い。夜に回して朝に取り出す使い方で、時間の差を目立たなくする。' }], { x: X + 5.42, y: 5.45, w: 4.57, h: 1.25, lineSpacingMultiple: 1.45 });
 foot(s, '価格は日立とパナソニックが2026年12月7日の価格.com最安、リンナイはメーカーの希望小売価格（税込）。乾太くんの時間は公式の「6kgの衣類を1時間で乾燥」による。',
   '日立 DE-N60HV 取扱説明書／パナソニック NH-D603 仕様ページ／リンナイ 乾太くん デラックスタイプ ラインアップ・特長／価格.com');
 
@@ -186,14 +186,14 @@ foot(s, '価格は日立とパナソニックが2026年12月7日の価格.com最
 s = slide('⑤ ターゲット');
 head(s, '調べた結果で、最初の仮説を直した');
 RR(s, X, 1.95, 4.45, 3.2, GBG, 0.08);
-T(s, '最初の仮説', { x: X + 0.3, y: 2.12, w: 3.85, h: 0.4, fontSize: 14, bold: true, color: SUB });
-T(s, [B('ターゲット', SUB), { text: '洗濯物の多い、子育て家族。', options: { breakLine: true } }, { text: ' ', options: { fontSize: 6, breakLine: true } },
-  B('伝えること', SUB), { text: '6kgの大容量で、まとめて速く乾かせること。' }], { x: X + 0.3, y: 2.65, w: 3.85, h: 2.3, color: SUB });
+T(s, '最初の仮説', { x: X + 0.3, y: 2.12, w: 3.85, h: 0.4, fontSize: 14, bold: true, color: INK });
+T(s, [B('ターゲット'), { text: '洗濯物の多い、子育て家族。', options: { breakLine: true } }, { text: ' ', options: { fontSize: 6, breakLine: true } },
+  B('伝えること'), { text: '6kgの大容量で、まとめて速く乾かせること。' }], { x: X + 0.3, y: 2.65, w: 3.85, h: 2.3, color: SUB });
 s.addShape(pres.shapes.CHEVRON, { x: 5.42, y: 3.15, w: 0.6, h: 0.8, fill: { color: LBLUE }, line: { color: LBLUE, width: 0 } });
 RR(s, 6.49, 1.95, 4.45, 3.2, NAVY, 0.08);
 T(s, '修正後', { x: 6.79, y: 2.12, w: 3.85, h: 0.4, fontSize: 14, bold: true, color: 'FFFFFF' });
-T(s, [B('ターゲット', LBLUE), { text: '縦型洗濯機を使う、共働きの2人暮らし（20〜30代）。', options: { breakLine: true } }, { text: ' ', options: { fontSize: 6, breakLine: true } },
-  B('伝えること', LBLUE), { text: '今の洗濯機はそのままに、上の空間で干す手間をなくせること。' }], { x: 6.79, y: 2.65, w: 3.85, h: 2.3, color: 'FFFFFF' });
+T(s, [B('ターゲット', 'FFFFFF'), { text: '縦型洗濯機を使う、共働きの2人暮らし（20〜30代）。', options: { breakLine: true } }, { text: ' ', options: { fontSize: 6, breakLine: true } },
+  B('伝えること', 'FFFFFF'), { text: '今の洗濯機はそのままに、上の空間で干す手間をなくせること。' }], { x: 6.79, y: 2.65, w: 3.85, h: 2.3, color: 'FFFFFF' });
 P(s, '直した理由は2つある。1つ目は、速さではガス式にかなわない（約200分と約1時間）ため、速さを売りにすると比べられて負けること。2つ目は、共働き世帯が1,333万世帯と専業主婦世帯（476万世帯）の約2.8倍あり、「干す・取り込むが面倒」（63%）という不満が大きい一方、ドラム式は価格で見送られていることである。', 5.4, 1.45);
 foot(s, '約2.8倍は1,333万÷476万で計算した（2025年）。', '日立 DE-N60HV 取扱説明書／リンナイ 乾太くん 特長／労働政策研究・研修機構「専業主婦世帯と共働き世帯」（総務省「労働力調査（詳細集計）」）／電波新聞デジタル（2025年7月8日）');
 
@@ -214,10 +214,10 @@ foot(s, null, '労働政策研究・研修機構「専業主婦世帯と共働�
 s = slide('⑤ ターゲット');
 head(s, '伝える価値は1文、見せる場面は1つ');
 BOX(s, X, 1.95, W, 1.65);
-T(s, '商品の価値', { x: X + 0.35, y: 2.1, w: 3, h: 0.35, fontSize: 11, bold: true, color: BLUE });
+T(s, '商品の価値', { x: X + 0.35, y: 2.1, w: 3, h: 0.35, fontSize: 11, bold: true, color: INK });
 T(s, '今の洗濯機はそのままに、上に置くだけで干す手間をなくせる衣類乾燥機。', { x: X + 0.35, y: 2.5, w: W - 0.7, h: 0.95, fontFace: FS, fontSize: 18, bold: true, color: INK, lineSpacingMultiple: 1.4 });
 BOX(s, X, 3.8, W, 1.65);
-T(s, '良さを感じる場面', { x: X + 0.35, y: 3.95, w: 3, h: 0.35, fontSize: 11, bold: true, color: BLUE });
+T(s, '良さを感じる場面', { x: X + 0.35, y: 3.95, w: 3, h: 0.35, fontSize: 11, bold: true, color: INK });
 T(s, '夜、洗い終わった服を、すぐ上の乾燥機へ移して寝る。朝には、ふんわり乾いている。', { x: X + 0.35, y: 4.35, w: W - 0.7, h: 0.95, fontFace: FS, fontSize: 18, bold: true, color: INK, lineSpacingMultiple: 1.4 });
 P(s, '人を動かすには価値を伝えるだけでなく、場面を見せる必要があるため、価値を1文にし、それを感じる場面を決めた。この2つを、コピーと動画、売場のPOPに共通して使う。夜に回して朝に取り出す使い方は、6kgで約200分という乾燥時間と、取り出すまでシワを防ぐ「ふんわりガード」で裏づけられる。', 5.7, 1.1, { color: TXT });
 foot(s, null, '日立 DE-N60HV 商品ページ・取扱説明書');
@@ -235,8 +235,8 @@ const ramp = ['DDF3E9', 'C2EDDB', 'D6CABB', 'B49E86', '8E7660', CARD];
 st.forEach((d, i) => {
   const w = 1.72, x = X + i * (w - 0.034);
   s.addShape(pres.shapes.CHEVRON, { x, y: 1.95, w, h: 0.62, fill: { color: ramp[i] }, line: { color: 'FFFFFF', width: 1.5 } });
-  T(s, d[0], { x: x + 0.2, y: 1.95, w: w - 0.4, h: 0.62, fontSize: 12, bold: true, align: 'center', valign: 'middle', color: i < 3 ? NAVY : 'FFFFFF', lineSpacingMultiple: 1 });
-  T(s, d[1], { x: x + 0.08, y: 2.8, w: w - 0.2, h: 0.65, fontSize: 11.5, bold: true, color: NAVY, lineSpacingMultiple: 1.3 });
+  T(s, d[0], { x: x + 0.2, y: 1.95, w: w - 0.4, h: 0.62, fontSize: 12, bold: true, align: 'center', valign: 'middle', color: i < 3 ? INK : 'FFFFFF', lineSpacingMultiple: 1 });
+  T(s, d[1], { x: x + 0.08, y: 2.8, w: w - 0.2, h: 0.65, fontSize: 11.5, bold: true, color: INK, lineSpacingMultiple: 1.3 });
   T(s, d[2], { x: x + 0.08, y: 3.5, w: w - 0.2, h: 1.7, fontSize: 11, color: SUB, lineSpacingMultiple: 1.45 });
 });
 P(s, '購入までの流れに合わせて媒体を組み合わせた。ターゲットは平日の夜に家にいる時間が長いため、最初の接点はスマートフォンの縦動画にする。「洗濯機の上に置ける」ことは言葉より見たほうが伝わるため、動画と売場の両方で置いた姿を見せる。', 5.35, 1.2);
