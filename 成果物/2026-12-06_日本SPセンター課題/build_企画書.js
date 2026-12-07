@@ -4,7 +4,7 @@ const path = require('path');
 const pres = new pptxgen();
 pres.defineLayout({ name: 'A4L', width: 11.69, height: 8.27 });
 pres.layout = 'A4L';
-const F = 'Noto Sans JP', FS = 'Noto Serif JP';
+const F = '游ゴシック', FS = '游明朝';
 pres.theme = { headFontFace: FS, bodyFontFace: F };
 pres.title = '日立 ドラム式洗濯乾燥機 ビッグドラム BD-CX100P 販促企画書';
 
