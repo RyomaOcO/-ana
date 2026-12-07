@@ -80,10 +80,10 @@ function stat(s, x, y, w, num, unit, label, o) {
 // 1 表紙
 pageNo++;
 let s = pres.addSlide({ masterName: 'BASE' });
-s.addImage({ path: IMG('img_cover.jpg'), x: 0, y: 0, w: 11.69, h: 8.27 });
-T(s, 'マーケティング＆コピー企画', { x: X, y: 0.6, w: 6, h: 0.4, fontSize: 13, color: 'FFFFFF', charSpacing: 2 });
-T(s, '日立 ビッグドラム BD-CX100P', { x: 5.2, y: 4.85, w: 5.74, h: 0.5, fontSize: 17, color: 'FFFFFF', align: 'right', charSpacing: 1 });
-T(s, 'ドラム式洗濯乾燥機\n販促企画書', { x: 4.2, y: 5.35, w: 6.74, h: 1.9, fontFace: FS, fontSize: 40, bold: true, color: 'FFFFFF', align: 'right', lineSpacingMultiple: 1.2, charSpacing: 2 });
+s.addImage({ path: IMG('img_cover2.jpg'), x: 0, y: 0, w: 11.69, h: 8.27 });
+T(s, 'マーケティング＆コピー企画', { x: X, y: 0.6, w: 5, h: 0.4, fontSize: 13, color: SUB, charSpacing: 2 });
+T(s, '日立 ビッグドラム BD-CX100P', { x: X, y: 2.95, w: 5.2, h: 0.5, fontSize: 17, color: NAVY, charSpacing: 1 });
+T(s, 'ドラム式洗濯乾燥機\n販促企画書', { x: X, y: 3.45, w: 5.4, h: 1.7, fontFace: FS, fontSize: 34, bold: true, color: NAVY, lineSpacingMultiple: 1.2, charSpacing: 2 });
 
 // 2 企画概要
 s = slide('概要');
