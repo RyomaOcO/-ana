@@ -74,8 +74,8 @@ function stat(s, x, y, w, num, unit, label, o) {
 // 1 表紙
 pageNo++;
 let s = pres.addSlide({ masterName: 'BASE' });
-s.addImage({ path: IMG('img_cover_b.jpg'), x: 0, y: 0, w: 11.69, h: 8.27 });
-T(s, '本体幅 60cm', { x: 6.47, y: 1.05, w: 3.1, h: 0.32, fontSize: 11, bold: true, color: INK, align: 'center', lineSpacingMultiple: 1 });
+s.addImage({ path: IMG('photo_cover.jpg'), x: 4.35, y: 1.15, w: 7.34, h: 4.89 });
+T(s, '写真：BD-CX100P の設置イメージ（日立グローバルライフソリューションズ ニュースリリース、2026年4月15日）', { x: 4.35, y: 6.12, w: 7.0, h: 0.3, fontSize: 9, color: MUT, lineSpacingMultiple: 1 });
 T(s, 'ドラム式\n洗濯乾燥機\n販促企画書', { x: X, y: 2.5, w: 3.5, h: 2.6, fontFace: FS, fontSize: 32, bold: true, color: INK, lineSpacingMultiple: 1.3, charSpacing: 1 });
 s.addShape(pres.shapes.LINE, { x: X, y: 5.35, w: 3.2, h: 0, line: { color: CARD, width: 1, dashType: 'sysDot' } });
 T(s, '商品：日立 ビッグドラム BD-CX100P\n内容：マーケティング＆コピー企画', { x: X, y: 5.5, w: 3.5, h: 0.8, fontSize: 11, color: SUB, lineSpacingMultiple: 1.6 });
@@ -258,8 +258,8 @@ P(s, '縦動画をメインにしたのは、ターゲットが情報を得る�
 
 // 13 コピー
 s = slide('07_キャッチコピー');
-s.addImage({ path: IMG('img_copy_b.jpg'), x: 6.49, y: 0, w: 5.2, h: 8.27 });
-T(s, '本体幅 60cm', { x: 7.54, y: 0.45, w: 3.1, h: 0.32, fontSize: 11, bold: true, color: INK, align: 'center', lineSpacingMultiple: 1 });
+s.addImage({ path: IMG('photo_copy.jpg'), x: 6.3, y: 1.35, w: 4.9, h: 3.26 });
+T(s, '写真：BD-CX100P の設置イメージ（日立 ニュースリリース、2026年4月15日）', { x: 6.3, y: 4.68, w: 4.9, h: 0.3, fontSize: 9, color: MUT, lineSpacingMultiple: 1 });
 T(s, curLabel, { x: X, y: 0.45, w: 5.5, h: 0.55, fontSize: 22, color: INK, charSpacing: 1, lineSpacingMultiple: 1, valign: 'middle' });
 T(s, '干す時間が、\nなくなる。\nドラム式なのに、\nこのサイズ。', { x: X, y: 1.35, w: 5.6, h: 3.1, fontFace: FS, fontSize: 30, bold: true, color: INK, lineSpacingMultiple: 1.35, charSpacing: 1 });
 T(s, [B('サブコピー', INK), { text: '夜に回して、朝には乾いている。本体幅60cm・奥行64.5cmで、洗濯10kg・乾燥5.5kg。日立のドラム式洗濯乾燥機「ビッグドラム」BD-CX100P。', options: { breakLine: true } },
