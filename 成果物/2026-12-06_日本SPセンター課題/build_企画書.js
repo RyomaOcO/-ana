@@ -1,4 +1,4 @@
-// v11: 統合報告書を参考にしたデザイン（トラッカー・明朝のメッセージライン・注釈と出所）
+// v12: ベージュの紙の質感・茶色の文字・ミントの差し色（Canva「ベージュ ビジネス 新商品プロモーション 企画書」を参考）
 const pptxgen = require('pptxgenjs');
 const path = require('path');
 const pres = new pptxgen();
@@ -8,48 +8,41 @@ const F = '游ゴシック', FS = '游明朝';
 pres.theme = { headFontFace: FS, bodyFontFace: F };
 pres.title = '日立 ドラム式洗濯乾燥機 ビッグドラム BD-CX100P 販促企画書';
 
-const NAVY = '12284C', BLUE = '2D6DB5', LBLUE = 'A9D3F0', PALE = 'EAF2FA', GBG = 'F2F4F7';
-const TXT = '1E1E1E', SUB = '444444', MUT = '6B6B6B', BOR = 'D5DCE4', MID = 'C5D3E0', INK = '111111';
+// 色：茶色の濃淡＋ミント
+const NAVY = '6B4E33', BLUE = '8A5A2B', LBLUE = 'C2EDDB', MINT = 'C2EDDB', PALE = 'F7F2EA', GBG = 'E8DFD2';
+const TXT = '3E3328', SUB = '5A4A3A', MUT = '857565', BOR = 'CDBEAA', MID = 'D6CABB', INK = '4A2E14', CARD = '745F4A';
 const IMG = n => path.join(__dirname, n);
 
-pres.defineSlideMaster({ title: 'BASE', background: { color: 'FFFFFF' } });
+pres.defineSlideMaster({ title: 'BASE', background: { path: IMG('img_paper.jpg') } });
 
 const X = 0.75, W = 10.19;
 const T = (s, text, o) => s.addText(text, Object.assign({ fontFace: F, margin: 0, valign: 'top', isTextBox: true, color: TXT, fontSize: 12, lineSpacingMultiple: 1.5 }, o));
 const RR = (s, x, y, w, h, color, r, line) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: r || 0.1, fill: { color }, line: line || { color, width: 0 } });
 const RC = (s, x, y, w, h, color) => s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color }, line: { color, width: 0 } });
+// 茶色の線で囲む枠
+const BOX = (s, x, y, w, h) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.12, fill: { color: PALE }, line: { color: CARD, width: 1.25 } });
 
-// トラッカー（いまどの章かを示す）とページ番号
-const TABS = ['概要', '商品', '市場', '競合', 'ターゲット', '媒体', 'コピー', '効果', '出典'];
 let pageNo = 0;
-function tracker(s, cur, dark) {
-  const w = 0.98, g = 0.05;
-  TABS.forEach((t, i) => {
-    const x = X + i * (w + g), on = t === cur;
-    if (on) RR(s, x, 0.32, w, 0.27, dark ? 'FFFFFF' : INK, 0.135);
-    T(s, t, { x, y: 0.32, w, h: 0.27, fontSize: 8.5, bold: on, align: 'center', valign: 'middle', lineSpacingMultiple: 1,
-      color: on ? (dark ? INK : 'FFFFFF') : (dark ? 'C9CED8' : '9AA0AA') });
-  });
-  T(s, String(pageNo).padStart(2, '0'), { x: 10.3, y: 0.32, w: 0.64, h: 0.27, fontSize: 10, bold: true, align: 'right', valign: 'middle', color: dark ? 'FFFFFF' : INK, lineSpacingMultiple: 1 });
+function pnum(s) { T(s, String(pageNo), { x: 10.3, y: 7.75, w: 0.64, h: 0.3, fontSize: 10, color: MUT, align: 'right', lineSpacingMultiple: 1 }); }
+let curLabel = '';
+const slide = (label) => { pageNo++; curLabel = label; const s = pres.addSlide({ masterName: 'BASE' }); pnum(s); return s; };
+// 章の名前（01_市場 など）と、そのページで一番言いたいこと
+function head(s, text) {
+  T(s, curLabel, { x: X, y: 0.45, w: W, h: 0.55, fontSize: 22, color: INK, charSpacing: 1, lineSpacingMultiple: 1, valign: 'middle' });
+  T(s, text, { x: X, y: 1.08, w: W, h: 0.6, fontFace: FS, fontSize: 19, bold: true, color: INK, charSpacing: 1, lineSpacingMultiple: 1.2, valign: 'middle' });
 }
-const slide = (cur) => { pageNo++; const s = pres.addSlide({ masterName: 'BASE' }); tracker(s, cur); return s; };
-// メッセージライン（1ページで一番伝えたいこと）
-function head(s, text, o) {
-  T(s, text, Object.assign({ x: X, y: 0.95, w: W, h: 0.8, fontFace: FS, fontSize: 24, bold: true, color: INK, charSpacing: 1, lineSpacingMultiple: 1.25, valign: 'middle' }, o || {}));
-}
-// 注釈と出所（ページ下）
+// 注釈と出所
 function foot(s, note, source) {
   if (!note && !source) return;
   const runs = [];
   if (note) runs.push({ text: '注：' + note, options: { breakLine: !!source } });
   if (source) runs.push({ text: '出所：' + source });
-  T(s, runs, { x: X, y: 6.95, w: W, h: 0.95, fontSize: 9, color: MUT, lineSpacingMultiple: 1.35, valign: 'bottom' });
+  T(s, runs, { x: X, y: 6.9, w: 9.5, h: 0.85, fontSize: 9, color: MUT, lineSpacingMultiple: 1.35, valign: 'bottom' });
 }
 const P = (s, text, y, h, o) => T(s, text, Object.assign({ x: X, y, w: W, h, color: SUB }, o || {}));
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || BLUE } });
 
-const NB = { type: 'none' }, BB = { type: 'solid', pt: 0.75, color: BOR }, WB = { type: 'solid', pt: 3, color: 'FFFFFF' };
-// label: 1列目を紺の帯にする表／normal: 紺の見出し行と細い罫線の表
+const NB = { type: 'none' }, BB = { type: 'solid', pt: 0.75, color: BOR }, LB = { type: 'solid', pt: 1, color: CARD };
 function table(s, rows, o) {
   const tw = (o.table && o.table.w) || W;
   if (o.table && o.table.colW) { const sum = o.table.colW.reduce((p, q) => p + q, 0); o.table.colW = o.table.colW.map(v => v * tw / sum); }
@@ -58,50 +51,59 @@ function table(s, rows, o) {
     const cell = typeof c === 'string' ? { text: c } : c;
     const base = { fontFace: F, fontSize: 11.5, color: TXT, bold: false, valign: 'middle', margin: [4, 10, 4, 10], lineSpacingMultiple: 1.3 };
     if (o.label) {
-      if (ri === 0) Object.assign(base, { bold: true, color: MUT, fontSize: 10.5, fill: { color: 'FFFFFF' }, border: [NB, NB, WB, NB] });
-      else if (ci === 0) Object.assign(base, { bold: true, color: 'FFFFFF', fill: { color: NAVY }, border: [WB, WB, WB, NB] });
-      else Object.assign(base, { fill: { color: PALE }, border: [WB, NB, WB, NB] });
+      if (ri === 0) Object.assign(base, { bold: true, color: MUT, fontSize: 10.5, border: [NB, NB, LB, NB] });
+      else if (ci === 0) Object.assign(base, { bold: true, color: 'FFFFFF', fill: { color: CARD }, border: [NB, NB, { type: 'solid', pt: 1, color: 'FFFFFF' }, NB] });
+      else Object.assign(base, { fill: { color: PALE }, border: [NB, NB, BB, NB] });
     } else {
-      if (ri === 0) Object.assign(base, { bold: true, color: 'FFFFFF', fontSize: 11, fill: { color: NAVY }, border: [NB, NB, NB, NB] });
-      else Object.assign(base, { fill: { color: hl === ci ? PALE : 'FFFFFF' }, border: [NB, NB, BB, NB] });
-      if (ri > 0 && ci === 0 && o.boldFirstCol) { base.bold = true; base.color = NAVY; }
+      if (ri === 0) Object.assign(base, { bold: true, color: 'FFFFFF', fontSize: 11, fill: { color: CARD }, border: [NB, NB, NB, NB] });
+      else Object.assign(base, { fill: { color: hl === ci ? 'E3F4EC' : PALE }, border: [NB, NB, BB, NB] });
+      if (ri > 0 && ci === 0 && o.boldFirstCol) { base.bold = true; base.color = INK; }
     }
     cell.options = Object.assign(base, cell.options || {});
     return cell;
   }));
   s.addTable(data, Object.assign({ x: X, w: tw }, o.table));
 }
-// 大きな数字
 function stat(s, x, y, w, num, unit, label, o) {
-  T(s, [{ text: num, options: { fontFace: FS, fontSize: (o && o.size) || 34, bold: true, color: NAVY } }, { text: unit, options: { fontSize: 13, bold: true, color: NAVY } }],
+  T(s, [{ text: num, options: { fontFace: FS, fontSize: (o && o.size) || 32, bold: true, color: INK } }, { text: unit, options: { fontSize: 13, bold: true, color: INK } }],
     { x, y, w, h: 0.75, valign: 'bottom', lineSpacingMultiple: 1 });
   T(s, label, { x, y: y + 0.8, w, h: 0.55, fontSize: 10, color: SUB, lineSpacingMultiple: 1.35 });
 }
 // 1 表紙
 pageNo++;
 let s = pres.addSlide({ masterName: 'BASE' });
-s.addImage({ path: IMG('img_cover3.jpg'), x: 0, y: 0, w: 11.69, h: 8.27 });
-T(s, '本体幅 60cm', { x: 6.7, y: 0.28, w: 4.1, h: 0.36, fontSize: 12, bold: true, color: NAVY, align: 'center' });
-T(s, 'マーケティング＆コピー企画', { x: X, y: 0.6, w: 5, h: 0.4, fontSize: 13, color: SUB, charSpacing: 2 });
-T(s, '日立 ビッグドラム BD-CX100P', { x: X, y: 2.95, w: 5.2, h: 0.5, fontSize: 17, color: NAVY, charSpacing: 1 });
-T(s, 'ドラム式洗濯乾燥機\n販促企画書', { x: X, y: 3.45, w: 5.4, h: 1.7, fontFace: FS, fontSize: 34, bold: true, color: NAVY, lineSpacingMultiple: 1.2, charSpacing: 2 });
+s.addImage({ path: IMG('img_cover_b.jpg'), x: 0, y: 0, w: 11.69, h: 8.27 });
+T(s, '本体幅 60cm', { x: 6.47, y: 1.05, w: 3.1, h: 0.32, fontSize: 11, bold: true, color: INK, align: 'center', lineSpacingMultiple: 1 });
+T(s, 'ドラム式\n洗濯乾燥機\n販促企画書', { x: X, y: 2.5, w: 3.5, h: 2.6, fontFace: FS, fontSize: 32, bold: true, color: INK, lineSpacingMultiple: 1.3, charSpacing: 1 });
+s.addShape(pres.shapes.LINE, { x: X, y: 5.35, w: 3.2, h: 0, line: { color: CARD, width: 1, dashType: 'sysDot' } });
+T(s, '商品：日立 ビッグドラム BD-CX100P\n内容：マーケティング＆コピー企画', { x: X, y: 5.5, w: 3.5, h: 0.8, fontSize: 11, color: SUB, lineSpacingMultiple: 1.6 });
+
+// 2 目次
+s = slide('');
+T(s, '目次', { x: X, y: 3.6, w: 2.4, h: 0.8, fontFace: FS, fontSize: 30, bold: true, color: INK, valign: 'middle' });
+s.addShape(pres.shapes.LINE, { x: 3.55, y: 1.0, w: 0, h: 6.2, line: { color: CARD, width: 1, dashType: 'sysDot' } });
+const toc = [['01_企画概要', '3'], ['02_商品', '4〜5'], ['03_市場', '6〜7'], ['04_競合', '8'], ['05_ターゲット', '9〜11'], ['06_ツールと媒体', '12〜13'], ['07_キャッチコピー', '14〜17'], ['08_効果の確かめ方', '18'], ['09_出所', '19']];
+toc.forEach((t, i) => {
+  T(s, t[0], { x: 4.1, y: 1.45 + i * 0.6, w: 4.5, h: 0.45, fontSize: 15, color: INK, valign: 'middle', lineSpacingMultiple: 1 });
+  T(s, t[1], { x: 8.7, y: 1.45 + i * 0.6, w: 1.5, h: 0.45, fontSize: 12, color: MUT, valign: 'middle', align: 'right', lineSpacingMultiple: 1 });
+});
 
 // 2 企画概要
-s = slide('概要');
-head(s, '企画概要　共働きの2人に、置けるドラム式を届ける');
+s = slide('01_企画概要');
+head(s, '共働きの2人に、置けるドラム式を届ける');
 table(s, [['項目', '企画の内容', 'ページ'],
-  ['商品', '日立 ビッグドラム BD-CX100P。奥行645mm、洗濯10kg・乾燥5.5kg', '3〜4'],
-  ['市場', '洗濯乾燥機の普及率40.8%。ドラム式の出荷は103.8万台で過去最高', '5〜6'],
-  ['競合', '同じ大きさの新製品3機種の中で、容量が最も大きく価格が最も安い', '7'],
-  ['ターゲット', '置き場所に限りのある住まいの、共働きの2人暮らし', '8〜10'],
-  ['ツールと媒体', '縦動画で知ってもらい、公式サイトと売場で置けるかを確かめてもらう', '11〜12'],
-  ['キャッチコピー', '干す時間が、なくなる。ドラム式なのに、このサイズ。', '13〜16'],
-  ['効果', '動画、認知度、寸法チェック、投稿の4つの数字で確かめる', '17']],
+  ['商品', '日立 ビッグドラム BD-CX100P。奥行645mm、洗濯10kg・乾燥5.5kg', '4〜5'],
+  ['市場', '洗濯乾燥機の普及率40.8%。ドラム式の出荷は103.8万台で過去最高', '6〜7'],
+  ['競合', '同じ大きさの新製品3機種の中で、容量が最も大きく価格が最も安い', '8'],
+  ['ターゲット', '置き場所に限りのある住まいの、共働きの2人暮らし', '9〜11'],
+  ['ツールと媒体', '縦動画で知ってもらい、公式サイトと売場で置けるかを確かめてもらう', '12〜13'],
+  ['キャッチコピー', '干す時間が、なくなる。ドラム式なのに、このサイズ。', '14〜17'],
+  ['効果', '動画、認知度、寸法チェック、投稿の4つの数字で確かめる', '18']],
   { label: true, table: { y: 1.95, colW: [2.1, 7.0, 1.1], rowH: 0.56 } });
-foot(s, '数字と事実には各ページの下に出所を書き、一覧を18ページにまとめた。元の資料を確認できなかった数字や、調べても見つからなかった内容は、そのことを書いている。', null);
+foot(s, '数字と事実には各ページの下に出所を書き、一覧を19ページにまとめた。元の資料を確認できなかった数字や、調べても見つからなかった内容は、そのことを書いている。', null);
 
 // 3 商品
-s = slide('商品');
+s = slide('02_商品');
 head(s, '奥行64.5cmで10kg入るドラム式');
 [['645', 'mm', '奥行。同社13kgモデルより75mm薄い'], ['10', 'kg', '洗濯容量。乾燥は5.5kg'], ['145', '分', '洗濯から乾燥までの時間（約）'], ['39', 'dB', '低騒音コースの乾燥時の運転音']]
   .forEach((d, i) => { const x = X + (i % 2) * 2.25, y = 1.95 + Math.floor(i / 2) * 1.75; RR(s, x, y, 2.1, 1.6, PALE, 0.08); stat(s, x + 0.2, y + 0.1, 1.8, d[0], d[1], d[2]); });
@@ -118,7 +120,7 @@ P(s, '選んだ理由は2つある。1つ目は、現在販売中で、数万円
 foot(s, '本体幅は600mm。左開き（L）と右開き（R）がある。価格は左開きの2026年12月7日時点。容量・時間・運転音はメーカーの公表値。', '日立グローバルライフソリューションズ ニュースリリース（2026年4月15日）／価格.com');
 
 // 4 ベネフィット
-s = slide('商品');
+s = slide('02_商品');
 head(s, '一番の良さは「干さなくていい」こと');
 table(s, [['商品の特長', '使う人にとっての良さ'],
   ['洗濯から乾燥まで1台で行う', { text: '干す・取り込む手間がなくなり、天気も気にしなくてよい', options: { bold: true, color: NAVY } }],
@@ -132,7 +134,7 @@ P(s, '中心にするのは1行目の「干す手間がなくなる」である�
 foot(s, null, '日立グローバルライフソリューションズ ニュースリリース（2026年4月15日）の仕様表');
 
 // 5 市場
-s = slide('市場');
+s = slide('03_市場');
 head(s, 'ドラム式の出荷は6年連続で過去最高');
 s.addChart(pres.charts.BAR, [{ name: '普及率', labels: ['2025年3月末', '2026年3月末'], values: [38.8, 40.8] }], {
   x: X - 0.1, y: 1.95, w: 4.9, h: 3.1, barDir: 'col', chartColors: [MID, NAVY], barGapWidthPct: 80,
@@ -147,7 +149,7 @@ foot(s, '普及率は「洗濯機一体型の衣類乾燥機」の数字で、�
   '内閣府「消費動向調査」令和8年3月実施分 第3表（元の資料で確認）／日本電機工業会の発表を報じた電波新聞デジタル（2026年4月20日）');
 
 // 6 不満
-s = slide('市場');
+s = slide('03_市場');
 head(s, '洗濯で面倒なことの1位は「干す」');
 s.addChart(pres.charts.BAR, [{ name: '割合', labels: ['干す・取り込むが面倒', '天気が気になる', '部屋干しは邪魔'], values: [63, 46, 31] }], {
   x: X - 0.1, y: 1.9, w: 5.5, h: 2.6, barDir: 'bar', catAxisOrientation: 'maxMin', chartColors: [NAVY, MID, MID], barGapWidthPct: 55,
@@ -164,7 +166,7 @@ foot(s, '面倒なことの割合はパナソニックの調査（2025年2月、
   '電波新聞デジタル（2025年7月8日）／日立 ニュースリリース（2026年4月15日）／NEXER・テイユー調査（2026年5〜6月、ドラム式利用者100人）');
 
 // 7 競合
-s = slide('競合');
+s = slide('04_競合');
 head(s, '同じ大きさの3機種で、容量が最も大きい');
 table(s, [['項目', '日立 BD-CX100P', 'シャープ ES-8L2', 'パナソニック NA-SX80PCL'],
   ['発売', '2026年6月中旬', '2026年11月19日', '2026年12月1日'],
@@ -181,7 +183,7 @@ foot(s, 'メーカー別シェアの公開データは見つからなかった�
   '日立 ニュースリリース（2026年4月15日）／シャープ ES-8L2 仕様ページ／パナソニック NA-SX80PCL 商品ページ／価格.com');
 
 // 8 仮説の修正
-s = slide('ターゲット');
+s = slide('05_ターゲット');
 head(s, '調べた結果で、最初の仮説を直した');
 RR(s, X, 1.95, 4.45, 3.2, GBG, 0.08);
 T(s, '最初の仮説', { x: X + 0.3, y: 2.12, w: 3.85, h: 0.4, fontSize: 14, bold: true, color: SUB });
@@ -196,7 +198,7 @@ P(s, '直した理由は2つある。1つ目は、価格だけでなく大きさ
 foot(s, '約2.8倍は1,333万÷476万で計算した。', '日立 ニュースリリース（2026年4月15日）／労働政策研究・研修機構「専業主婦世帯と共働き世帯」（総務省「労働力調査（詳細集計）」）／電波新聞デジタル（2025年7月8日）');
 
 // 9 ターゲット
-s = slide('ターゲット');
+s = slide('05_ターゲット');
 head(s, 'ターゲットは、共働きの2人暮らし');
 table(s, [['項目', 'ターゲットの姿'],
   ['暮らし', '共働きの夫婦またはカップルの2人暮らし（20〜30代）'],
@@ -205,26 +207,23 @@ table(s, [['項目', 'ターゲットの姿'],
   ['今の洗濯', '縦型洗濯機で洗い、部屋干しか、休日にベランダで干している'],
   ['情報を得る場所', 'Instagram、TikTok、YouTube、価格比較サイト、家電量販店']],
   { label: true, table: { y: 1.95, colW: [2.3, 7.89], rowH: 0.58 } });
-P(s, 'この姿は5〜8ページの事実をもとにした仮説である。共働き世帯の数（1,333万世帯）は事実だが、そのうち賃貸で置き場所に悩む2人暮らしが何世帯あるかの公開データは見つからなかった。参考に、ドラム式の利用者800人の調査では、33.8%が18〜23時ごろに使っており、30代では40.0%だった。', 5.65, 1.3);
+P(s, 'この姿は6〜9ページの事実をもとにした仮説である。共働き世帯の数（1,333万世帯）は事実だが、そのうち賃貸で置き場所に悩む2人暮らしが何世帯あるかの公開データは見つからなかった。参考に、ドラム式の利用者800人の調査では、33.8%が18〜23時ごろに使っており、30代では40.0%だった。', 5.65, 1.3);
 foot(s, null, '労働政策研究・研修機構「専業主婦世帯と共働き世帯」／パナソニック調査（2026年6月実施・8月20日発表、ヒートポンプ式ドラムの利用者800人）');
 
 // 10 価値と場面
-pageNo++;
-s = pres.addSlide({ masterName: 'BASE' });
-s.addImage({ path: IMG('img_soft.jpg'), x: 0, y: 0, w: 11.69, h: 8.27 });
-tracker(s, 'ターゲット');
+s = slide('05_ターゲット');
 head(s, '伝える価値は1文、見せる場面は1つ');
-RR(s, X, 1.95, W, 1.65, 'FFFFFF', 0.08);
+BOX(s, X, 1.95, W, 1.65);
 T(s, '商品の価値', { x: X + 0.35, y: 2.1, w: 3, h: 0.35, fontSize: 11, bold: true, color: BLUE });
 T(s, '干す時間をなくしたい共働きの2人が、置き場所をあきらめずに使えるドラム式洗濯乾燥機。', { x: X + 0.35, y: 2.5, w: W - 0.7, h: 0.95, fontFace: FS, fontSize: 17, bold: true, color: INK, lineSpacingMultiple: 1.4 });
-RR(s, X, 3.8, W, 1.65, 'FFFFFF', 0.08);
+BOX(s, X, 3.8, W, 1.65);
 T(s, '良さを感じる場面', { x: X + 0.35, y: 3.95, w: 3, h: 0.35, fontSize: 11, bold: true, color: BLUE });
 T(s, '平日の夜、帰ってから洗濯機を回して寝る。朝には乾いた服をそのまま取り出して着る。', { x: X + 0.35, y: 4.35, w: W - 0.7, h: 0.95, fontFace: FS, fontSize: 17, bold: true, color: INK, lineSpacingMultiple: 1.4 });
 P(s, '人を動かすには価値を伝えるだけでなく、場面を見せる必要があるため、価値を1文にし、それを感じる場面を決めた。この2つを、コピーと動画、売場のPOPに共通して使う。夜に回すことは、低騒音コース（乾燥時39dB）と洗濯〜乾燥 約145分という仕様で裏づけられる。', 5.7, 1.1, { color: TXT });
 foot(s, null, '日立 ニュースリリース（2026年4月15日）の仕様表');
 
 // 11 媒体（購入までの流れ）
-s = slide('媒体');
+s = slide('06_ツールと媒体');
 head(s, 'SNSで知り、公式サイトと売場で確かめる');
 const st = [['知る', 'Instagram・TikTok（メイン）', '夜に回して朝に着る様子を15秒の縦動画で見せる'],
   ['確かめる', '日立の公式サイト', '置き場の寸法を入れると、置けるかがわかるページ'],
@@ -232,7 +231,7 @@ const st = [['知る', 'Instagram・TikTok（メイン）', '夜に回して朝�
   ['実物を見る', '家電量販店', '置き場を実物大で再現した台に置き、POPをつける'],
   ['買う', '店頭・ネット', '設置できるかを店頭で確かめてから注文できる'],
   ['広める', 'Instagram・X', '「#干さない夜」で、置いた様子を投稿してもらう']];
-const ramp = ['C9E2F5', 'A9D3F0', '7FB4E0', '4F8CCB', '2D6DB5', NAVY];
+const ramp = ['DDF3E9', 'C2EDDB', 'D6CABB', 'B49E86', '8E7660', CARD];
 st.forEach((d, i) => {
   const w = 1.72, x = X + i * (w - 0.034);
   s.addShape(pres.shapes.CHEVRON, { x, y: 1.95, w, h: 0.62, fill: { color: ramp[i] }, line: { color: 'FFFFFF', width: 1.5 } });
@@ -244,7 +243,7 @@ P(s, '高い商品は1つの情報だけでは買われないため、購入ま�
 foot(s, null, null);
 
 // 12 売場
-s = slide('媒体');
+s = slide('06_ツールと媒体');
 head(s, '売場では、置けるかの不安に答える');
 table(s, [['売場で使うツール', '内容'],
   ['展示台', '洗濯機置き場を実物大で再現し、BD-CX100Pを置く'],
@@ -256,33 +255,29 @@ P(s, '店員さん向けシートでは、「うちの洗濯機置き場に置�
 P(s, '縦動画をメインにしたのは、ターゲットが情報を得る場所がSNSであり、置けるかどうかは家で洗濯機置き場を見ながら考えるものだからである。', 6.3, 0.75);
 
 // 13 コピー
-pageNo++;
-s = pres.addSlide({ masterName: 'BASE' });
-s.addImage({ path: IMG('img_hero.jpg'), x: 0, y: 0, w: 11.69, h: 5.1 });
-tracker(s, 'コピー', true);
-RC(s, X, 1.55, 6.15, 0.95, INK);
-T(s, '干す時間が、なくなる。', { x: X + 0.3, y: 1.55, w: 5.8, h: 0.95, fontFace: FS, fontSize: 34, bold: true, color: 'FFFFFF', valign: 'middle', lineSpacingMultiple: 1 });
-RC(s, X, 2.65, 7.35, 0.95, INK);
-T(s, 'ドラム式なのに、このサイズ。', { x: X + 0.3, y: 2.65, w: 7.0, h: 0.95, fontFace: FS, fontSize: 34, bold: true, color: 'FFFFFF', valign: 'middle', lineSpacingMultiple: 1 });
-T(s, 'メインコピー　Instagram・TikTokの縦動画で使い、売場のPOPにも同じ言葉を入れる', { x: X, y: 3.85, w: W, h: 0.4, fontSize: 11, color: 'FFFFFF' });
-T(s, [B('サブコピー', NAVY), { text: '夜に回して、朝には乾いている。本体幅60cm・奥行64.5cmで、洗濯10kg・乾燥5.5kg。日立のドラム式洗濯乾燥機「ビッグドラム」BD-CX100P。', options: { breakLine: true } },
-  B('動画の最後に出す言葉', NAVY), { text: 'うちの洗濯機置き場、測ってみよう。' }], { x: X, y: 5.35, w: W, h: 1.05, lineSpacingMultiple: 1.55 });
-P(s, '1行目で生活がどう変わるかを伝え、2行目で「ドラム式は大きくて置けない」という思い込みに答える。最後に「測ってみよう」と次の行動を示し、公式サイトの寸法チェックにつなげる。', 6.55, 0.9);
+s = slide('07_キャッチコピー');
+s.addImage({ path: IMG('img_copy_b.jpg'), x: 6.49, y: 0, w: 5.2, h: 8.27 });
+T(s, '本体幅 60cm', { x: 7.54, y: 0.45, w: 3.1, h: 0.32, fontSize: 11, bold: true, color: INK, align: 'center', lineSpacingMultiple: 1 });
+T(s, curLabel, { x: X, y: 0.45, w: 5.5, h: 0.55, fontSize: 22, color: INK, charSpacing: 1, lineSpacingMultiple: 1, valign: 'middle' });
+T(s, '干す時間が、\nなくなる。\nドラム式なのに、\nこのサイズ。', { x: X, y: 1.35, w: 5.6, h: 3.1, fontFace: FS, fontSize: 30, bold: true, color: INK, lineSpacingMultiple: 1.35, charSpacing: 1 });
+T(s, [B('サブコピー', INK), { text: '夜に回して、朝には乾いている。本体幅60cm・奥行64.5cmで、洗濯10kg・乾燥5.5kg。日立のドラム式洗濯乾燥機「ビッグドラム」BD-CX100P。', options: { breakLine: true } },
+  B('動画の最後に出す言葉', INK), { text: 'うちの洗濯機置き場、測ってみよう。' }], { x: X, y: 4.6, w: 5.4, h: 1.6, fontSize: 11, lineSpacingMultiple: 1.55 });
+T(s, '1行目で生活がどう変わるかを伝え、2行目で「ドラム式は大きくて置けない」という思い込みに答える。最後に「測ってみよう」と次の行動を示し、公式サイトの寸法チェックにつなげる。縦動画と売場のPOPで同じ言葉を使う。', { x: X, y: 6.25, w: 5.4, h: 1.3, fontSize: 10.5, color: SUB, lineSpacingMultiple: 1.5 });
 
 // 14 5基準
-s = slide('コピー');
+s = slide('07_キャッチコピー');
 head(s, '5つの基準で、コピーを確かめた');
 table(s, [['基準', '確認したこと'],
   ['ひきつける', '「干す時間が、なくなる」と、商品で生活がどう変わるかを最初に言い切っている。'],
   ['読める', '2行で、1行12文字以内。スマートフォンの縦画面でも、売場の通路からでも読める。'],
   ['わかる', '「ドラム式」と商品の種類をそのまま書き、セールスポイントの「サイズ」を外していない。'],
   ['説得する', '不満の1位「干す・取り込むが面倒」（63%）に答え、夜に回して朝に着る場面を動画で見せる。'],
-  ['探せる', '人によって最初に見せるページを分ける（16ページ）。']],
+  ['探せる', '人によって最初に見せるページを分ける（17ページ）。']],
   { label: true, table: { y: 1.95, colW: [1.9, 8.29], rowH: 0.62 } });
 P(s, '最初の案は「コンパクトで高性能な、最新のドラム式洗濯乾燥機」だった。どこでも見る言葉で、生活がどう変わるかが伝わらない。そこで、変わることを先に言い、サイズの特長を2行目に回した。', 6.0, 0.95);
 
 // 15 絵コンテ
-s = slide('コピー');
+s = slide('07_キャッチコピー');
 head(s, '動画は15秒で、夜から朝までを見せる');
 const sb = [['0〜3秒', '今日も干すの？', '夜、疲れて帰った2人が、部屋に下がった洗濯物を見る'],
   ['3〜7秒', 'ドラム式なのに、\nこのサイズ。', '洗濯機置き場にメジャーを当て、BD-CX100Pがちょうど収まる'],
@@ -290,7 +285,7 @@ const sb = [['0〜3秒', '今日も干すの？', '夜、疲れて帰った2人�
   ['11〜15秒', '干す時間が、\nなくなる。', '朝、乾いたシャツを取り出してそのまま着る']];
 sb.forEach((d, i) => {
   const cx = X + i * 2.6, fw = 1.5, fh = 2.67, fx = cx + (2.45 - fw) / 2;
-  RR(s, fx, 1.95, fw, fh, i === 3 ? NAVY : '1F3A63', 0.12);
+  RR(s, fx, 1.95, fw, fh, i === 3 ? INK : CARD, 0.12);
   T(s, d[1], { x: fx + 0.08, y: 1.95, w: fw - 0.16, h: fh, fontFace: FS, fontSize: 12, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle', lineSpacingMultiple: 1.35 });
   T(s, d[0], { x: cx, y: 4.75, w: 2.45, h: 0.35, fontSize: 11, bold: true, color: BLUE, align: 'center' });
   T(s, d[2], { x: cx + 0.05, y: 5.1, w: 2.35, h: 0.9, fontSize: 10.5, color: SUB, align: 'center', lineSpacingMultiple: 1.4 });
@@ -298,7 +293,7 @@ sb.forEach((d, i) => {
 P(s, '縦長の枠はスマートフォンの画面で、中の文字は画面に出す言葉。売場のPOPには3〜7秒の「ちょうど収まる」場面の写真を使い、動画を見た人が売場で気づけるようにする。', 6.15, 0.8);
 
 // 16 探せる
-s = slide('コピー');
+s = slide('07_キャッチコピー');
 head(s, '悩みごとに、入口のページを分ける');
 table(s, [['見込み客の気持ち', '最初に見せるページ'],
   ['置けるかどうか不安', '洗濯機置き場の寸法を入れて確かめるページ'],
@@ -311,7 +306,7 @@ P(s, '検索で入ってくる人には、「ドラム式 狭い」「ドラム�
 foot(s, null, '日立 ニュースリリース（2026年4月15日）の仕様表');
 
 // 17 効果
-s = slide('効果');
+s = slide('08_効果の確かめ方');
 head(s, '効果は、4つの数字で確かめる');
 table(s, [['確かめること', '見る数字', '次の改善'],
   ['動画が見られたか', '動画の視聴完了率と保存数', '最初の3秒の場面と言葉を差しかえる'],
@@ -319,10 +314,10 @@ table(s, [['確かめること', '見る数字', '次の改善'],
   ['置けるかを確かめたか', '公式サイトの寸法チェックの利用数', '入口のページと案内の場所を直す'],
   ['使った人が広めたか', '「#干さない夜」の投稿数', '投稿された使い方を次の動画に使う']],
   { label: true, table: { y: 1.95, colW: [3.0, 3.5, 3.69], rowH: 0.62 } });
-P(s, '認知度は公開された調査が見つからなかったため、この企画で自分たちで測る。4つの数字は、11ページの「知る・確かめる・広める」の段階に対応している。', 5.3, 1.0);
+P(s, '認知度は公開された調査が見つからなかったため、この企画で自分たちで測る。4つの数字は、12ページの「知る・確かめる・広める」の段階に対応している。', 5.3, 1.0);
 
 // 18 出典
-s = slide('出典');
+s = slide('09_出所');
 head(s, '出所は、次の10件である');
 const list = [
   '日立グローバルライフソリューションズ ニュースリリース「コンパクトサイズのドラム式洗濯乾燥機『ビッグドラム』を発売」（2026年4月15日）　hitachi.com/ja-jp/press/articles/2026/04/0415a/',
