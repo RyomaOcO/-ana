@@ -1,22 +1,23 @@
+// v13: 見出し＝游ゴシック（太字）、本文＝游ゴシック Light。
 // v12: ベージュの紙の質感・茶色の文字・ミントの差し色（Canva「ベージュ ビジネス 新商品プロモーション 企画書」を参考）
 const pptxgen = require('pptxgenjs');
 const path = require('path');
 const pres = new pptxgen();
 pres.defineLayout({ name: 'A4L', width: 11.69, height: 8.27 });
 pres.layout = 'A4L';
-const F = '游ゴシック', FS = '游明朝';
+const F = '游ゴシック Light', FS = '游ゴシック', FB = '游ゴシック';
 pres.theme = { headFontFace: FS, bodyFontFace: F };
 pres.title = '日立 ドラム式洗濯乾燥機 ビッグドラム BD-CX100P 販促企画書';
 
 // 色：茶色の濃淡＋ミント
 const NAVY = '6B4E33', BLUE = '8A5A2B', LBLUE = 'C2EDDB', MINT = 'C2EDDB', PALE = 'F7F2EA', GBG = 'E8DFD2';
-const TXT = '3E3328', SUB = '5A4A3A', MUT = '857565', BOR = 'CDBEAA', MID = 'D6CABB', INK = '4A2E14', CARD = '745F4A';
+const TXT = '3E3328', SUB = '5A4A3A', MUT = '6E5E50', BOR = 'CDBEAA', MID = 'D6CABB', INK = '4A2E14', CARD = '745F4A';
 const IMG = n => path.join(__dirname, n);
 
 pres.defineSlideMaster({ title: 'BASE', background: { path: IMG('img_paper.jpg') } });
 
 const X = 0.75, W = 10.19;
-const T = (s, text, o) => s.addText(text, Object.assign({ fontFace: F, margin: 0, valign: 'top', isTextBox: true, color: TXT, fontSize: 12, lineSpacingMultiple: 1.5 }, o));
+const T = (s, text, o) => s.addText(text, Object.assign({ fontFace: (o && o.bold) ? FB : F, margin: 0, valign: 'top', isTextBox: true, color: TXT, fontSize: 12, lineSpacingMultiple: 1.5 }, o));
 const RR = (s, x, y, w, h, color, r, line) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: r || 0.1, fill: { color }, line: line || { color, width: 0 } });
 const RC = (s, x, y, w, h, color) => s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color }, line: { color, width: 0 } });
 // 茶色の線で囲む枠
@@ -40,7 +41,7 @@ function foot(s, note, source) {
   T(s, runs, { x: X, y: 6.9, w: 9.5, h: 0.85, fontSize: 9, color: MUT, lineSpacingMultiple: 1.35, valign: 'bottom' });
 }
 const P = (s, text, y, h, o) => T(s, text, Object.assign({ x: X, y, w: W, h, color: SUB }, o || {}));
-const B = (t, c) => ({ text: t, options: { bold: true, color: c || BLUE } });
+const B = (t, c) => ({ text: t, options: { bold: true, fontFace: FB, color: c || BLUE } });
 
 const NB = { type: 'none' }, BB = { type: 'solid', pt: 0.75, color: BOR }, LB = { type: 'solid', pt: 1, color: CARD };
 function table(s, rows, o) {
@@ -60,12 +61,13 @@ function table(s, rows, o) {
       if (ri > 0 && ci === 0 && o.boldFirstCol) { base.bold = true; base.color = INK; }
     }
     cell.options = Object.assign(base, cell.options || {});
+    if (cell.options.bold) cell.options.fontFace = FB;
     return cell;
   }));
   s.addTable(data, Object.assign({ x: X, w: tw }, o.table));
 }
 function stat(s, x, y, w, num, unit, label, o) {
-  T(s, [{ text: num, options: { fontFace: FS, fontSize: (o && o.size) || 32, bold: true, color: INK } }, { text: unit, options: { fontSize: 13, bold: true, color: INK } }],
+  T(s, [{ text: num, options: { fontFace: FS, fontSize: (o && o.size) || 32, bold: true, color: INK } }, { text: unit, options: { fontFace: FB, fontSize: 13, bold: true, color: INK } }],
     { x, y, w, h: 0.75, valign: 'bottom', lineSpacingMultiple: 1 });
   T(s, label, { x, y: y + 0.8, w, h: 0.55, fontSize: 10, color: SUB, lineSpacingMultiple: 1.35 });
 }
