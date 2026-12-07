@@ -80,7 +80,8 @@ function stat(s, x, y, w, num, unit, label, o) {
 // 1 表紙
 pageNo++;
 let s = pres.addSlide({ masterName: 'BASE' });
-s.addImage({ path: IMG('img_cover2.jpg'), x: 0, y: 0, w: 11.69, h: 8.27 });
+s.addImage({ path: IMG('img_cover3.jpg'), x: 0, y: 0, w: 11.69, h: 8.27 });
+T(s, '本体幅 60cm', { x: 6.7, y: 0.28, w: 4.1, h: 0.36, fontSize: 12, bold: true, color: NAVY, align: 'center' });
 T(s, 'マーケティング＆コピー企画', { x: X, y: 0.6, w: 5, h: 0.4, fontSize: 13, color: SUB, charSpacing: 2 });
 T(s, '日立 ビッグドラム BD-CX100P', { x: X, y: 2.95, w: 5.2, h: 0.5, fontSize: 17, color: NAVY, charSpacing: 1 });
 T(s, 'ドラム式洗濯乾燥機\n販促企画書', { x: X, y: 3.45, w: 5.4, h: 1.7, fontFace: FS, fontSize: 34, bold: true, color: NAVY, lineSpacingMultiple: 1.2, charSpacing: 2 });
