@@ -7,49 +7,27 @@ const F = 'Noto Sans JP';
 pres.theme = { headFontFace: F, bodyFontFace: F };
 pres.title = 'パナソニック NP-TSP2 販促企画書';
 
-const RED = 'E9505A', PUR = '5E3C99', TEAL = '12A3C3', LIME = 'A6C536', ORG = 'F0962E';
-const PINK_T = 'FDE6E8', LIME_T = 'F5F9DD', CYAN_T = 'E2F6FA', LAV_T = 'EEEAF8', PEACH_T = 'FDE7D8';
-const TINTS = [PINK_T, LIME_T, CYAN_T, LAV_T, PEACH_T];
-const LABELS = [RED, '7E9A1C', '0E86A2', PUR, 'C46A12'];
-const TXT = '222222', SUB = '444444', MUT = '6B6B6B', BOR = 'BDBDBD', BG = 'F3F3F3', MID = 'C9C9CF';
+const BLUE = '5B9DC5', RED = '3D80AD', PUR = RED, TEAL = RED, LIME = RED, ORG = RED;
+const GRAY_T = 'E9EEF1';
+const PINK_T = GRAY_T, LIME_T = GRAY_T, CYAN_T = GRAY_T, LAV_T = GRAY_T, PEACH_T = GRAY_T;
+const TINTS = [GRAY_T];
+const LABELS = [RED];
+const TXT = '222222', SUB = '444444', MUT = '6B6B6B', BOR = 'C9D3DA', BG = GRAY_T, MID = 'C2CDD5';
 const ACC = RED;
+const path = require('path');
 
-pres.defineSlideMaster({ title: 'BASE', background: { color: 'FFFFFF' },
-  slideNumber: { x: 5.55, y: 7.85, w: 0.6, h: 0.3, fontFace: F, fontSize: 10, color: MUT, align: 'center' } });
+pres.defineSlideMaster({ title: 'BASE', background: { path: path.join(__dirname, 'bg_blue.png') },
+  slideNumber: { x: 5.55, y: 7.93, w: 0.6, h: 0.28, fontFace: F, fontSize: 10, color: MUT, align: 'center' } });
 
 const X = 1.0, W = 9.7;
 const T = (s, text, o) => s.addText(text, Object.assign({ fontFace: F, margin: 0, valign: 'top', isTextBox: true, color: TXT, fontSize: 12, lineSpacingMultiple: 1.5 }, o));
-
-// 三角形のモザイク（角に置く模様）
-let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-const PAL = [RED, PUR, TEAL, LIME, RED, TEAL];
-function tri(s, x, y, c, kind) { // kind: 0 右下が直角でない… pptx RIGHT_TRIANGLE の向き
-  const o = { x, y, w: c.w, h: c.h, fill: { color: PAL[Math.floor(rnd() * PAL.length)] }, line: { color: 'FFFFFF', width: 2.5 } };
-  if (kind === 1) o.flipV = true;
-  if (kind === 2) { o.flipH = true; }
-  if (kind === 3) { o.flipH = true; o.flipV = true; }
-  s.addShape(pres.shapes.RIGHT_TRIANGLE, o);
-}
-function corner(s, where, n, cell) {
-  const c = { w: cell, h: cell };
-  for (let r = 0; r < n; r++) for (let k = 0; k < n - r; k++) {
-    const last = r + k === n - 1;
-    let x, y;
-    if (where === 'tl') { x = k * cell; y = r * cell;
-      tri(s, x, y, c, 1);                       // 角に近い側
-      if (!last) tri(s, x, y, c, 2);
-    } else { x = 11.69 - (k + 1) * cell; y = 8.27 - (r + 1) * cell;
-      tri(s, x, y, c, 2);
-      if (!last) tri(s, x, y, c, 1);
-    }
-  }
-}
-const slide = () => { const s = pres.addSlide({ masterName: 'BASE' }); corner(s, 'tl', 3, 0.3); corner(s, 'br', 4, 0.3); return s; };
+const RR = (s, x, y, w, h, color, r) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: r || 0.12, fill: { color }, line: { color, width: 0 } });
+const corner = () => {};
+const slide = () => { const s = pres.addSlide({ masterName: 'BASE' }); RR(s, 0.55, 0.45, 10.59, 7.42, 'FFFFFF', 0.28); return s; };
 function head(s, text, size) {
-  T(s, text, { x: X, y: 0.6, w: W, h: 0.65, fontSize: size || 20, bold: true, charSpacing: 1, lineSpacingMultiple: 1.4, valign: 'middle' });
-  s.addShape(pres.shapes.RECTANGLE, { x: X, y: 1.3, w: 5.2, h: 0.05, fill: { color: RED }, line: { color: RED, width: 0 } });
+  T(s, text, { x: X, y: 0.7, w: W, h: 0.7, fontSize: size || 22, bold: true, color: BLUE, align: 'center', charSpacing: 1, lineSpacingMultiple: 1.3, valign: 'middle' });
 }
-function src(s, text) { T(s, text, { x: X, y: 7.3, w: 8.6, h: 0.5, fontSize: 9.5, color: MUT, lineSpacingMultiple: 1.35, valign: 'bottom' }); }
+function src(s, text) { T(s, text, { x: X, y: 7.2, w: W, h: 0.5, fontSize: 9.5, color: MUT, lineSpacingMultiple: 1.35, valign: 'bottom' }); }
 const NB = { type: 'none' }, BB = { type: 'solid', pt: 0.75, color: BOR };
 function table(s, rows, o) {
   const tw = (o.table && o.table.w) || W;
@@ -58,11 +36,12 @@ function table(s, rows, o) {
     const cell = typeof c === 'string' ? { text: c } : c;
     const base = { fontFace: F, fontSize: 12, color: TXT, bold: ri === 0, valign: 'middle', margin: [4, 10, 4, 10], lineSpacingMultiple: 1.3 };
     if (o.pastel) {
-      Object.assign(base, { fill: { color: ri === 0 ? 'FFFFFF' : TINTS[(ri - 1) % TINTS.length] }, border: [{ type: 'solid', pt: 3, color: 'FFFFFF' }, NB, { type: 'solid', pt: 3, color: 'FFFFFF' }, NB] });
+      Object.assign(base, { fill: { color: ri === 0 ? 'FFFFFF' : GRAY_T }, border: [{ type: 'solid', pt: 3, color: 'FFFFFF' }, NB, { type: 'solid', pt: 3, color: 'FFFFFF' }, NB] });
       if (ri === 0) base.color = SUB;
-      if (ri > 0 && ci === 0) { base.bold = true; base.color = LABELS[(ri - 1) % LABELS.length]; }
+      if (ri > 0 && ci === 0) { base.bold = true; base.color = RED; }
     } else {
-      Object.assign(base, { fill: { color: ri === 0 ? TINTS[ci % 2] : 'FFFFFF' }, border: [NB, ci < r.length - 1 ? BB : NB, BB, NB] });
+      Object.assign(base, { fill: { color: ri === 0 ? GRAY_T : 'FFFFFF' }, border: [NB, NB, BB, NB] });
+      if (ri === 0) base.color = RED;
       if (ri > 0 && ci === 0 && o.boldFirstCol) { base.bold = true; base.color = RED; }
     }
     cell.options = Object.assign(base, cell.options || {});
@@ -71,23 +50,19 @@ function table(s, rows, o) {
   s.addTable(data, Object.assign({ x: X, w: tw }, o.table));
 }
 function card(s, x, y, w, h, shadow, title, body) {
-  s.addShape(pres.shapes.RECTANGLE, { x: x + 0.1, y: y + 0.1, w, h, fill: { color: shadow }, line: { color: shadow, width: 0 } });
-  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: 'FFFFFF' }, line: { color: TXT, width: 1.25 } });
-  T(s, title, { x: x + 0.3, y: y + 0.25, w: w - 0.6, h: 0.45, fontSize: 15, bold: true, align: 'center' });
+  RR(s, x, y, w, h, GRAY_T, 0.18);
+  T(s, title, { x: x + 0.3, y: y + 0.25, w: w - 0.6, h: 0.45, fontSize: 16, bold: true, color: BLUE, align: 'center' });
   T(s, body, { x: x + 0.35, y: y + 0.85, w: w - 0.7, h: h - 1.0 });
 }
-
 pres.title = '日立 ドラム式洗濯乾燥機 ビッグドラム BD-CX100P 販促企画書';
-const bar4 = (s, y) => [RED, PUR, TEAL, LIME].forEach((c, i) => s.addShape(pres.shapes.RECTANGLE, { x: 2.85 + i * 1.5, y, w: 1.5, h: 0.05, fill: { color: c }, line: { color: c, width: 0 } }));
+const bar4 = () => {};
 const P = (s, text, y, h, o) => T(s, text, Object.assign({ x: X, y, w: W, h, color: SUB }, o || {}));
 const B = (t, c) => ({ text: t, options: { bold: true, color: c || RED } });
 
 // 1 表紙
-let s = pres.addSlide({ masterName: 'BASE' });
-corner(s, 'tl', 6, 0.55); corner(s, 'br', 6, 0.55);
-T(s, 'マーケティング＆コピー企画', { x: 2.35, y: 2.75, w: 7.0, h: 0.45, fontSize: 14, color: SUB, align: 'center', charSpacing: 1 });
-bar4(s, 3.3);
-T(s, '日立 ドラム式洗濯乾燥機\nビッグドラム BD-CX100P 販促企画書', { x: 1.35, y: 3.55, w: 9.0, h: 1.6, fontSize: 28, bold: true, align: 'center', charSpacing: 2, lineSpacingMultiple: 1.35 });
+let s = slide();
+T(s, 'マーケティング＆コピー企画', { x: 1.4, y: 2.55, w: 8.89, h: 0.45, fontSize: 15, color: SUB, align: 'center', charSpacing: 1 });
+T(s, '日立 ドラム式洗濯乾燥機\nビッグドラム BD-CX100P 販促企画書', { x: 1.4, y: 3.2, w: 8.89, h: 1.7, fontSize: 30, bold: true, color: BLUE, align: 'center', charSpacing: 2, lineSpacingMultiple: 1.35, valign: 'middle' });
 
 // 2 企画概要
 s = slide();
@@ -136,7 +111,7 @@ src(s, '出典：日立グローバルライフソリューションズ ニュ�
 s = slide();
 head(s, 'ドラム式の出荷は伸びている');
 s.addChart(pres.charts.BAR, [{ name: '普及率', labels: ['2025年3月末', '2026年3月末'], values: [38.8, 40.8] }], {
-  x: X - 0.1, y: 1.65, w: 4.6, h: 2.6, barDir: 'col', chartColors: [MID, RED], barGapWidthPct: 80,
+  x: X - 0.1, y: 1.65, w: 4.6, h: 2.6, barDir: 'col', chartColors: [MID, BLUE], barGapWidthPct: 80,
   showValue: true, dataLabelPosition: 'outEnd', dataLabelFontSize: 12, dataLabelColor: TXT, dataLabelFontFace: F, dataLabelFormatCode: '0.0"%"',
   catAxisLabelFontSize: 11, catAxisLabelColor: TXT, catAxisLabelFontFace: F, valAxisHidden: true, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
   valAxisMinVal: 0, valAxisMaxVal: 50, showLegend: false, showTitle: true, title: '洗濯乾燥機の普及率（二人以上の世帯）', titleFontSize: 11, titleColor: SUB, titleFontFace: F });
@@ -150,7 +125,7 @@ src(s, '出典：内閣府「消費動向調査」令和8年3月実施分 第3�
 s = slide();
 head(s, '面倒なことの1位は「干す」');
 s.addChart(pres.charts.BAR, [{ name: '割合', labels: ['干す・取り込むが面倒', '天気が気になる', '部屋干しは邪魔'], values: [63, 46, 31] }], {
-  x: X - 0.1, y: 1.6, w: 5.4, h: 2.5, barDir: 'bar', catAxisOrientation: 'maxMin', chartColors: [RED, MID, MID], barGapWidthPct: 55,
+  x: X - 0.1, y: 1.6, w: 5.4, h: 2.5, barDir: 'bar', catAxisOrientation: 'maxMin', chartColors: [BLUE, MID, MID], barGapWidthPct: 55,
   showValue: true, dataLabelPosition: 'outEnd', dataLabelFontSize: 12, dataLabelColor: TXT, dataLabelFontFace: F, dataLabelFormatCode: '0"%"',
   catAxisLabelFontSize: 11, catAxisLabelColor: TXT, catAxisLabelFontFace: F, catAxisLineShow: false, valAxisHidden: true,
   valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, valAxisMinVal: 0, valAxisMaxVal: 80, showLegend: false });
@@ -158,7 +133,7 @@ T(s, 'パナソニックの調査（2025年2月、640人）。電波新聞の記
 T(s, [B('買わない理由'), { text: '同じ調査では、ドラム式を買わない理由として価格、乾燥機能はいらないという考え、洗浄力への不安が挙がっている。日立も、これまでのドラム式は「サイズの制約から購入を見送られるケースもありました」と説明している。', options: { breakLine: true } },
   { text: ' ', options: { fontSize: 6, breakLine: true } }, B('使っている人'), { text: 'ドラム式の利用者100人の91.0%が満足と答え、選んだ理由の1位は「乾燥機能が優れている」（43.0%）だった。' }],
   { x: 6.6, y: 1.65, w: 4.1, h: 3.4, color: TXT, lineSpacingMultiple: 1.45 });
-s.addShape(pres.shapes.RECTANGLE, { x: X, y: 5.25, w: W - 0.4, h: 1.45, fill: { color: LAV_T }, line: { color: LAV_T } });
+RR(s, X, 5.25, W - 0.4, 1.45, GRAY_T);
 T(s, [B('認知度について', PUR), { text: '「ドラム式の乾燥の良さ」や「置きやすい大きさのドラム式がある」ことがどれくらい知られているかを測った公開の調査は、見つからなかった。そこでこの企画では、動画の視聴後アンケートで「置ける大きさのドラム式があると知っていたか」を聞き、認知度を測る。' }],
   { x: X + 0.25, y: 5.35, w: W - 0.9, h: 1.3, lineSpacingMultiple: 1.45 });
 src(s, '出典：電波新聞デジタル（2025年7月8日）／日立 ニュースリリース（2026年4月15日）／NEXER・テイユー調査（2026年5〜6月、ドラム式利用者100人）。');
@@ -181,13 +156,13 @@ src(s, '出典：日立 ニュースリリース（2026年4月15日）／シャ�
 s = slide();
 head(s, '調べた結果で仮説を直した');
 card(s, X, 1.7, 4.55, 3.55, LIME, '最初の仮説', [
-  B('ターゲット', '7E9A1C'), { text: '洗濯物が多い、持ち家の子育て家族。', options: { breakLine: true } },
+  B('ターゲット', RED), { text: '洗濯物が多い、持ち家の子育て家族。', options: { breakLine: true } },
   { text: ' ', options: { fontSize: 6, breakLine: true } },
-  B('伝えること', '7E9A1C'), { text: 'ドラム式が広まらないのは価格のせいなので、お得さを伝える。' }]);
+  B('伝えること', RED), { text: 'ドラム式が広まらないのは価格のせいなので、お得さを伝える。' }]);
 card(s, X + 5.05, 1.7, 4.55, 3.55, ORG, '修正後', [
-  B('ターゲット', 'C46A12'), { text: '置き場所に限りのある住まいの、共働きの2人暮らし（20〜30代）。', options: { breakLine: true } },
+  B('ターゲット', RED), { text: '置き場所に限りのある住まいの、共働きの2人暮らし（20〜30代）。', options: { breakLine: true } },
   { text: ' ', options: { fontSize: 6, breakLine: true } },
-  B('伝えること', 'C46A12'), { text: '「干す時間がなくなる」ことと、「この大きさなら置ける」こと。' }]);
+  B('伝えること', RED), { text: '「干す時間がなくなる」ことと、「この大きさなら置ける」こと。' }]);
 P(s, '修正した理由は2つある。1つ目は、価格だけでなく大きさが理由で購入を見送る人がいるとメーカーが説明しており、ドラム式を置けないと思っている人がいると考えたこと。2つ目は、共働き世帯が1,333万世帯（2025年）と専業主婦世帯（476万世帯）の約2.8倍あり、「干す・取り込むが面倒」（63%）という不満が大きいことである。', 5.55, 1.5);
 src(s, '出典：日立 ニュースリリース（2026年4月15日）／労働政策研究・研修機構「専業主婦世帯と共働き世帯」（総務省「労働力調査（詳細集計）」）／電波新聞デジタル（2025年7月8日）。');
 
@@ -207,10 +182,10 @@ src(s, '出典：労働政策研究・研修機構「専業主婦世帯と共働
 // 10 企画の中心（商品価値とシーン）
 s = slide();
 head(s, '商品の価値と場面を決めた');
-s.addShape(pres.shapes.RECTANGLE, { x: X, y: 1.7, w: W - 0.4, h: 1.5, fill: { color: PINK_T }, line: { color: PINK_T } });
+RR(s, X, 1.7, W - 0.4, 1.5, GRAY_T);
 T(s, [B('商品の価値'), { text: '干す時間をなくしたい共働きの2人が、置き場所をあきらめずに使えるドラム式洗濯乾燥機。' }], { x: X + 0.3, y: 1.85, w: W - 1.0, h: 1.2, fontSize: 14, lineSpacingMultiple: 1.5 });
-s.addShape(pres.shapes.RECTANGLE, { x: X, y: 3.45, w: W - 0.4, h: 1.5, fill: { color: CYAN_T }, line: { color: CYAN_T } });
-T(s, [B('良さを感じる場面', '0E86A2'), { text: '平日の夜、帰ってから洗濯機を回して寝る。朝には乾いた服をそのまま取り出して着る。ベランダに出ることも、部屋に洗濯物が下がることもない。' }], { x: X + 0.3, y: 3.6, w: W - 1.0, h: 1.2, fontSize: 14, lineSpacingMultiple: 1.5 });
+RR(s, X, 3.45, W - 0.4, 1.5, GRAY_T);
+T(s, [B('良さを感じる場面', RED), { text: '平日の夜、帰ってから洗濯機を回して寝る。朝には乾いた服をそのまま取り出して着る。ベランダに出ることも、部屋に洗濯物が下がることもない。' }], { x: X + 0.3, y: 3.6, w: W - 1.0, h: 1.2, fontSize: 14, lineSpacingMultiple: 1.5 });
 P(s, '人を動かすには価値を伝えるだけでなく、場面を見せる必要があるため、商品の価値を一文にし、それを感じる場面を決めた。この2つを、コピーと動画、売場のPOPに共通して使う。夜に回すことは、低騒音コース（乾燥時39dB）と洗濯〜乾燥 約145分という仕様で裏づけられる。', 5.2, 1.4);
 src(s, '出典：日立 ニュースリリース（2026年4月15日）の仕様表。');
 
@@ -241,7 +216,7 @@ P(s, '縦動画をメインにしたのは、ターゲットが情報を得る�
 
 // 13 コピー
 s = slide();
-T(s, '干す時間が、なくなる。\nドラム式なのに、このサイズ。', { x: X, y: 1.0, w: W, h: 1.7, fontSize: 32, bold: true, color: RED, align: 'center', charSpacing: 1, lineSpacingMultiple: 1.3, valign: 'middle' });
+T(s, '干す時間が、なくなる。\nドラム式なのに、このサイズ。', { x: X, y: 1.0, w: W, h: 1.7, fontSize: 32, bold: true, color: BLUE, align: 'center', charSpacing: 1, lineSpacingMultiple: 1.3, valign: 'middle' });
 bar4(s, 2.85);
 T(s, 'メインコピー。Instagram・TikTokの縦動画で使い、売場のPOPにも同じ言葉を入れる。', { x: X, y: 3.05, w: W, h: 0.45, color: SUB, align: 'center' });
 table(s, [['種類', '言葉'],
